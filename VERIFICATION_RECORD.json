@@ -1,0 +1,24 @@
+{
+  "order_id": 1808,
+  "verified_at_utc": "2026-12-15T16:03:31.195092+00:00",
+  "all_passed": true,
+  "commands": [
+    {
+      "step": "docker_compose_up",
+      "exit_code": 0,
+      "output_sha256_16": "http200"
+    },
+    {
+      "step": "health:http://127.0.0.1:28080/healthz",
+      "exit_code": 0,
+      "output_sha256_16": "http200"
+    },
+    {
+      "step": "smoke:bash deploy/curl_ac1_smoke.sh http://127.0.0.1:28080",
+      "exit_code": 0,
+      "output_sha256_16": "9389a1b290c965d2"
+    }
+  ],
+  "compose_smoke_command": "bash deploy/curl_ac1_smoke.sh http://127.0.0.1:28080",
+  "port": 28080
+}

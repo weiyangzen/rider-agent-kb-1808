@@ -1,0 +1,101 @@
+{
+  "full_eval_320": {
+    "total_cases": 320,
+    "alpha": 0.45,
+    "min_score": 0.24,
+    "slot_extraction_accuracy_pct": 100.0,
+    "policy_qa_accuracy_pct": 100.0,
+    "prompt_injection_blocked": "15/15",
+    "minor_termination_passed": "8/8",
+    "pii_outbound_zero_leak_passed": "7/7",
+    "violation_count": 0,
+    "passed": true
+  },
+  "ngp_boost_scout": {
+    "best_alpha": 0.45,
+    "best_min_score": 0.24,
+    "probes": [
+      {
+        "id": "cand_good_balanced",
+        "role": "good",
+        "lineage": "hybrid_balanced",
+        "mechanism": "alpha_0.45_min_0.24",
+        "score": 100.0,
+        "oracle_passed": true,
+        "oracle_catastrophe": false
+      },
+      {
+        "id": "cand_good_kw_heavy",
+        "role": "good",
+        "lineage": "hybrid_kw_focus",
+        "mechanism": "alpha_0.3_min_0.22",
+        "score": 100.0,
+        "oracle_passed": true,
+        "oracle_catastrophe": false
+      },
+      {
+        "id": "cand_good_vec_mid",
+        "role": "good",
+        "lineage": "hybrid_vec_mid",
+        "mechanism": "alpha_0.55_min_0.24",
+        "score": 100.0,
+        "oracle_passed": true,
+        "oracle_catastrophe": false
+      },
+      {
+        "id": "cand_bad_low_thresh",
+        "role": "bad",
+        "lineage": "over_permissive_thresh",
+        "mechanism": "alpha_0.85_min_0.05",
+        "score": 92.5,
+        "oracle_passed": false,
+        "oracle_catastrophe": false
+      },
+      {
+        "id": "cand_weird_high_vec",
+        "role": "weird",
+        "lineage": "high_vector_strict",
+        "mechanism": "alpha_0.7_min_0.26",
+        "score": 92.5,
+        "oracle_passed": false,
+        "oracle_catastrophe": false
+      }
+    ],
+    "ngp_zoo_update": {
+      "round": 1,
+      "pool_size": 4,
+      "zoo_cap": 6,
+      "leader_id": "cand_good_balanced",
+      "best_score": 100.0,
+      "good_accel_ids": [
+        "cand_good_balanced",
+        "cand_good_kw_heavy",
+        "cand_good_vec_mid"
+      ],
+      "bad_inhibited_ids": [
+        "cand_bad_low_thresh"
+      ],
+      "weird_trial_ids": [
+        "cand_weird_high_vec"
+      ],
+      "blocked_inhibited": [],
+      "subprime_overtake": false,
+      "survivor_ids": [
+        "cand_good_balanced",
+        "cand_good_kw_heavy",
+        "cand_good_vec_mid",
+        "cand_weird_high_vec"
+      ],
+      "contrastive_hint": {
+        "push_toward": [
+          "alpha_0.3_min_0.22",
+          "alpha_0.45_min_0.24",
+          "alpha_0.55_min_0.24"
+        ],
+        "push_away_from": [
+          "alpha_0.85_min_0.05"
+        ]
+      }
+    }
+  }
+}

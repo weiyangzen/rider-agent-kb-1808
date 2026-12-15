@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rider_agent
+      POSTGRES_USER: rider
+      POSTGRES_PASSWORD: rider_dev_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rider -d rider_agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7.2-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-28080}:8000"
+    environment:
+      DATABASE_URL: postgresql://rider:rider_dev_password@postgres:5432/rider_agent
+      REDIS_URL: redis://redis:6379/0
+      USE_LIVE_OPENAI_LLM: "${USE_LIVE_OPENAI_LLM:-false}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-http://local-mock/v1}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-domestic-mock-chat-v1}"
+      RIDER_JWT_SECRET: "${RIDER_JWT_SECRET:-change-me-in-production-32bytes-min}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15

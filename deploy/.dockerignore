@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+bid_payload.json
+.env

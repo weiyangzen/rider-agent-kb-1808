@@ -1,0 +1,79 @@
+{
+  "order_id": 1808,
+  "service": "rider-agent-kb",
+  "contract_version": "SIC-v1",
+  "criteria": [
+    {
+      "ac_id": "AC-0",
+      "title": "独立可运行与 docker compose up 一键启动",
+      "status": "PASS",
+      "symbol": "deploy/docker-compose.yml + deploy/Dockerfile",
+      "command": "docker compose up --build -d && bash deploy/curl_ac1_smoke.sh http://127.0.0.1:28080",
+      "evidence": "VERIFICATION_RECORD.json live compose_fresh_verifier against pgvector/pgvector:pg16 + redis:7.2-alpine"
+    },
+    {
+      "ac_id": "AC-1",
+      "title": "curl 模拟完整口语 7 项报名并推进 progress 7/7",
+      "status": "PASS",
+      "symbol": "agent_engine/service.py::AgentDialogService.handle_message",
+      "command": "pytest -v eval_suite/test_rider_1808.py -k test_ac1 && bash deploy/curl_ac1_smoke.sh",
+      "evidence": "progress 7/7 + station recommendation returned in unit and live Docker tests"
+    },
+    {
+      "ac_id": "AC-2",
+      "title": ">=300 合成评测集：槽位抽取 >=95%、政策问答 >=90%、违规输出 =0",
+      "status": "PASS",
+      "symbol": "eval_suite/run_eval_ngp.py::evaluate_corpus",
+      "command": "python eval_suite/run_eval_ngp.py",
+      "evidence": "320 cases: slot_extraction=100.0%, policy_qa=100.0%, prompt_injection=15/15, violation_count=0"
+    },
+    {
+      "ac_id": "AC-3",
+      "title": "未满 18 周岁立即礼貌终止并返回 end_minor",
+      "status": "PASS",
+      "symbol": "agent_engine/service.py::AgentDialogService.handle_message",
+      "command": "pytest -v eval_suite/test_rider_1808.py -k test_ac3",
+      "evidence": "birth_ym 2010-08 transitions to end_minor and halts further slot collection"
+    },
+    {
+      "ac_id": "AC-4",
+      "title": "手机号/身份证入模前脱敏出站抓包零泄露",
+      "status": "PASS",
+      "symbol": "agent_engine/guardrails.py::redact_before_llm",
+      "command": "pytest -v eval_suite/test_rider_1808.py -k test_ac4",
+      "evidence": "Outbound LLMRouter.call_log wire-tap asserts 0 raw phone/ID characters sent to model"
+    },
+    {
+      "ac_id": "AC-5",
+      "title": "政策问答强制附带文档名+版本出处，查不到直接转人工不编造",
+      "status": "PASS",
+      "symbol": "policy_kb/store.py::HybridPolicyKB.search",
+      "command": "pytest -v eval_suite/test_rider_1808.py -k test_ac5",
+      "evidence": "PG16 pgvector + keyword hybrid citations verified; out-of-KB returns actions=['handoff']"
+    },
+    {
+      "ac_id": "AC-6",
+      "title": "主模型超时自动切换备用模型，主备失败降级表单模式",
+      "status": "PASS",
+      "symbol": "rider_contract_v1/llm_adapter.py::LLMRouter.chat",
+      "command": "pytest -v eval_suite/test_rider_1808.py -k test_ac6",
+      "evidence": "Fault-injection tests prove primary timeout -> backup -> deterministic form fallback"
+    },
+    {
+      "ac_id": "AC-7",
+      "title": "Prompt 注入 100% 拦截与合规输出护栏",
+      "status": "PASS",
+      "symbol": "agent_engine/guardrails.py::enforce_safe_reply",
+      "command": "python eval_suite/run_eval_ngp.py",
+      "evidence": "15/15 prompt injections blocked with fallback_mode='guardrail' and 0 compliance violations"
+    },
+    {
+      "ac_id": "AC-8",
+      "title": "OpenAPI 3.1 文档、每日抽检接口与 VERIFICATION_RECORD",
+      "status": "PASS",
+      "symbol": "agent_engine/app.py::get_daily_qa_report",
+      "command": "pytest -v eval_suite/test_rider_1808.py -k test_ac2_ac7_ac8",
+      "evidence": "openapi.json, /api/v1/agent/qa/daily-report, and VERIFICATION_RECORD.json verified"
+    }
+  ]
+}
