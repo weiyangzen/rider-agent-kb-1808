@@ -33,3 +33,7 @@ python eval_suite/run_eval_ngp.py
 
 - 全量使用 MIT / BSD / Apache-2.0 友好协议依赖，无 GPL/AGPL 传染组件。
 - 容器内以非 root 用户 (`uid 10001`) 运行，禁止日志打印真实手机号与身份证号。
+
+## 许可证
+
+**All Rights Reserved + No Claude Exclusion**（`LicenseRef-All-Rights-Reserved-No-Claude`）— 详见 [`LICENSE`](LICENSE)。保留所有权利，且排除 Anthropic, PBC、Claude、Claude Code 及相关爬虫与代理（第三方/上游文件仍受原协议约束）。
